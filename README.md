@@ -1,51 +1,37 @@
-# BROTHER STUDIO Website
+# BROTHER STUDIO PHOTOGRAPHY
 
-Responsive dark-cinematic website starter for BROTHER STUDIO.
+A responsive studio website with a Firebase-backed owner dashboard and public event albums.
 
-## Included in this first build
-- Responsive single-page website with Home, Portfolio, Services, About, Booking and Contact sections.
-- Black, red, white and gold visual theme.
-- Sample Unsplash images (replace with studio-approved photos before launch).
-- Booking enquiry form prepares a WhatsApp message; it is not yet connected to a studio phone number.
+## Current repository features
+- Responsive black/red/gold public homepage and service navigation.
+- Google sign-in page for the two equal Owner accounts.
+- Owner dashboard for creating albums, uploading photos/videos, publishing albums, generating album QR codes, and uploading studio branding.
+- Public gallery reads published albums and their media.
+- Firestore and Storage security rules restrict management to the two verified owner Google accounts.
 
-## Not implemented yet
-Backend/database, secure owner dashboard, customer-private galleries, event QR workflow, selfie/face matching, media storage, and camera tethering. These require secure backend services and testing; they are not simulated as working features.
+## Required one-time setup before the live features can run
+The Firebase project belongs to the studio owners and must be created inside an owner-controlled Google account. The source code is prepared, but this repository does not contain Firebase project credentials.
 
-## Preview
-Open index.html in a browser.
+1. Follow **FIREBASE_SETUP_HI.md**.
+2. Create a Firebase project and Web App.
+3. Copy the public Web App config values into `firebase-config.js`.
+4. Enable Google Authentication, create Firestore and Storage.
+5. Publish `firestore.rules` and `storage.rules` from this repository.
+6. Add the GitHub Pages domain to Firebase Authentication authorized domains.
+7. In GitHub repository Settings → Pages, select **GitHub Actions** as the build and deployment source. The workflow in `.github/workflows/pages.yml` deploys the site on pushes to `main`.
 
-## Publish using GitHub Pages
-1. Open repository Settings → Pages.
-2. Choose Deploy from a branch.
-3. Select main and /(root), then Save.
-4. Wait for GitHub Pages to publish and show the site URL.
+## Owner accounts
+The security rules grant equal Owner/Super Admin access only to:
+- `vishalparma.9696@gmail.com`
+- `brotherstudio11.11@gmail.com`
 
-## Details needed
-Send the two public studio phone numbers, two owner Gmail addresses, Instagram profile URL, and approved logo/reference images. Never send passwords or OTPs.
+No staff accounts are included. Do not commit passwords, OTPs, service-account JSON, or private keys.
 
-## Security and camera notes
-Owner access must use real authentication and server-side authorization; frontend email checks are not secure. Private event galleries need protected storage and event permissions. Face search needs explicit consent, event-scoped processing and deletion controls. Direct browser connection is not compatible with every camera; a tested desktop bridge/model-specific SDK and manual upload fallback are needed. Add backups, trash and restore before enabling permanent media deletion.
+## Important limitations before production use
+- Selfie-based face matching is not implemented. It needs consent-based biometric processing, a secure server-side matching service, deletion controls, and testing.
+- Automatic camera tethering for Canon, Nikon, Sony and other camera models is not implemented. Browser support varies; a desktop uploader and model-specific connection tests are required.
+- Event deletion currently removes the album record, not all media objects. Keep backups and manually clean Storage until a safe cascading-delete service is implemented.
+- Firebase Storage quotas and billing may apply. Review the project's plan before uploading large wedding galleries.
 
-
-## Owner access — current status
-- An Owner Admin Login screen is available at `admin.html`.
-- The form is intentionally **not connected to authentication** yet. It does not store or transmit passwords.
-- The two owner email addresses supplied by the studio owner must be added as authorized users in the chosen authentication provider (for example, Firebase Authentication) during private backend setup. They are deliberately not hard-coded into this public repository.
-- Do not commit passwords, OTPs, API keys, Firebase service-account files, or database secrets to GitHub.
-
-## Next implementation steps
-1. Configure Firebase project and authorized owner accounts.
-2. Add role-based owner/staff access and protected dashboard routes.
-3. Add secure event creation, private gallery uploads, QR invite tokens and download permissions.
-4. Add a backend for consent-based selfie matching.
-5. Build a desktop camera uploader using supported tethering SDKs/workflows for the studio's camera models (Canon, Nikon, Sony and other supported devices).
-
-
-## Owner Dashboard update
-- `admin.html`: Google sign-in for the two equal Super Admin accounts.
-- `dashboard.html`: create/publish albums, upload multiple photos and videos/reels, generate downloadable album QR codes, and upload/replace the studio logo.
-- `gallery.html`: displays published albums and their uploaded photos/videos.
-- Firestore and Storage security rules allow writes only for the two verified Owner Gmail accounts; no staff accounts are included.
-
-## Required before live use
-Firebase is not connected until the owner fills the Web App values in `firebase-config.js`, enables Google Authentication, creates Firestore and Storage, and publishes `firestore.rules` and `storage.rules`. Follow `FIREBASE_SETUP_HI.md`. The exact previously shared camera-logo image was not present in the accessible project files, so upload that original logo from Owner Dashboard after Firebase is connected.
+## Local preview
+Open `index.html` or serve the repository root with a static web server. Live login, albums and uploads require the Firebase setup above.
