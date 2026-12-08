@@ -1,38 +1,34 @@
-# BROTHER STUDIO — Firebase सेटअप (एक बार करना होगा)
+# BROTHER STUDIO — Firebase सेटअप
 
-यह repository GitHub Pages पर केवल static files से पूरी secure website नहीं चला सकती। Owner login, online photo/video storage और live event galleries के लिए Firebase project जरूरी है। यह guide उस एक बार के setup के लिए है। Owner Dashboard में अब albums बनाना, फोटो/वीडियो/reels अपलोड करना, QR बनाना और studio logo upload करना शामिल है।
+यह repository मौजूदा BROTHER STUDIO वेबसाइट है; कोई दूसरा project बनाने की जरूरत नहीं है। Dashboard में event albums बनाना, publish/unpublish करना और QR code बनाना उपलब्ध है। Online login और database चलाने से पहले Firebase Web App config भरना और rules publish करना जरूरी है।
 
 ## 1. Firebase project और Web App
-1. https://console.firebase.google.com/ खोलें और अपने Google account से नया project बनाएं: **BROTHER STUDIO**.
+1. https://console.firebase.google.com/ खोलें और मौजूदा **BROTHER STUDIO** project चुनें।
 2. Project Overview → Add app → Web चुनें। App nickname: `Brother Studio Website`.
-3. Firebase जो web config दिखाए, उसे repo की `firebase-config.js` file में भरें। ये web config values browser में दिखती हैं; इनमें service-account key न डालें।
-4. Authentication → Sign-in method → Google enable करें। Support email चुनें।
-5. Authentication → Settings → Authorized domains में अपनी GitHub Pages domain जोड़ें (जैसे `brotherstudio1111-bhai.github.io`) और बाद में custom domain भी।
+3. Firebase जो web config दिखाए, उसे repo की `firebase-config.js` file में भरें: `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`. Web config browser में इस्तेमाल होने के लिए होती है; service-account key इसमें न डालें।
+4. Authentication → Sign-in method → Google enable करें और support email चुनें।
+5. Authentication → Settings → Authorized domains में GitHub Pages domain जोड़ें: `brotherstudio1111-bhai.github.io`.
 
-## 2. Database और Storage
-1. Firestore Database → Create database.
-2. Firestore database को `asia-south1 (Mumbai)` location में बनाएं और Production mode चुनें.\n3. Firebase Storage फिलहाल चालू नहीं हो पा रहा है क्योंकि आपके project पर Blaze billing माँगी जा रही है. बिना billing के dashboard में albums बनाए जा सकते हैं, लेकिन photo/video/logo uploads काम नहीं करेंगे. Drive API का कनेक्शन भी अभी पूरा नहीं हुआ है; Google Drive folder link अपने-आप website upload integration नहीं बनाता.
-4. Firebase Console → Firestore Rules में repository की `firestore.rules` सामग्री publish करें। इसमें दो Owner Gmail को बराबर अधिकार दिए गए हैं।
-5. Storage Rules में repository की `storage.rules` सामग्री publish करें। यह `events/{eventId}/` में फोटो/वीडियो और `branding/` में logo upload को सुरक्षित करता है।
-5. दोनों मालिकों को Google sign-in से account बनाना होगा। Rules केवल verified Google email `vishalparma.9696@gmail.com` और `brotherstudio11.11@gmail.com` को owner अधिकार देते हैं। दोनों बराबर owner हैं; कोई staff role नहीं है।
+## 2. Firestore
+1. Firestore database की location `asia-south1 (Mumbai)` और mode Production चुनें।
+2. Firebase Console → Firestore Database → Rules में repository की `firestore.rules` सामग्री publish करें।
+3. दोनों Owners अपने Google accounts से sign in करें। Rules केवल verified email `vishalparma.9696@gmail.com` और `brotherstudio11.11@gmail.com` को बराबर Owner अधिकार देते हैं। कोई staff role नहीं है।
+4. Dashboard में albums `events` collection में सेव होते हैं। Published albums public gallery में दिखते हैं; unpublished albums सिर्फ Owners को दिखते हैं।
 
-## 3. Deploy
-Firebase CLI install करके repository root से:
-```bash
-npm install -g firebase-tools
-firebase login
-firebase use --add
-firebase deploy --only firestore:rules,storage
-```
-Hosting चाहिए तो:
-```bash
-firebase deploy --only hosting
-```
+## 3. Photo/video storage — अभी रुका हुआ है
+Firebase Storage इस project पर Blaze billing माँग रहा है। Billing account के बिना Firebase Storage में uploads अभी चालू नहीं हो सकते। इसलिए dashboard में album create/publish और QR का code तैयार है, लेकिन photo/video/logo upload buttons Storage उपलब्ध होने तक disabled रहेंगे।
 
-## सुरक्षा और सीमाएँ
-- Firebase web config public हो सकता है; service-account JSON, private keys या passwords कभी GitHub पर न डालें।
-- Owner allowlist Firestore/Storage security rules और Google sign-in UI दोनों में लागू है; केवल UI में email जाँच करना पर्याप्त सुरक्षा नहीं होता।
-- यह setup staff accounts नहीं बनाता। Dashboard में albums Firestore की `events` collection में सेव होते हैं और media `events/{eventId}/media` में रखा जाता है। Published albums public gallery में दिखते हैं; unpublished albums सिर्फ Owners को दिखते हैं.
-- Face/selfie matching biometric processing है। इसे consent, retention/deletion controls और secure server-side matching के बिना चालू नहीं किया जाएगा।
-- Canon/Nikon/Sony camera tethering हर model/phone/browser में समान रूप से उपलब्ध नहीं है। पहले exact camera models और connection method test करने होंगे; manual upload fallback रहेगा।
-- Firebase Storage पर billing/quotas लागू हो सकते हैं। बहुत बड़ी wedding galleries डालने से पहले billing plan और storage cost देख लें।
+Google Drive का Restricted folder अपने-आप website storage integration नहीं बनाता। Drive API access और OAuth consent/client configuration अभी पूरा नहीं हुआ है; इसलिए Drive upload को भी अभी working feature न समझें। किसी भी ग्राहक की फोटो को public sharing पर न रखें।
+
+जब Storage बाद में चालू हो:
+1. Firebase Storage create करें।
+2. Repository की `storage.rules` सामग्री Firebase Storage Rules में publish करें।
+3. `firebase-config.js` में Firebase Web App का `storageBucket` value भरें।
+
+## 4. Deploy और सुरक्षा
+GitHub Actions workflow `.github/workflows/pages.yml` हर push पर GitHub Pages deploy करने के लिए configured है। Firebase rules को publish करने के लिए Firebase Console या Firebase CLI का उपयोग करना होगा; GitHub में rules file commit करने से वे अपने-आप Firebase पर लागू नहीं होते।
+
+- Firebase web config public हो सकती है; service-account JSON, private keys, passwords या OTP कभी GitHub पर न डालें।
+- Selfie-based face matching अभी implement नहीं है। इसके लिए consent, secure server-side biometric matching और deletion controls चाहिए।
+- Canon/Nikon/Sony camera tethering अभी implement नहीं है; camera model-specific testing जरूरी होगी।
+- Event deletion के साथ Storage media का automatic cascading deletion अभी implement नहीं है।
