@@ -39,3 +39,13 @@ Owner access must use real authentication and server-side authorization; fronten
 3. Add secure event creation, private gallery uploads, QR invite tokens and download permissions.
 4. Add a backend for consent-based selfie matching.
 5. Build a desktop camera uploader using supported tethering SDKs/workflows for the studio's camera models (Canon, Nikon, Sony and other supported devices).
+
+
+## Owner Dashboard update
+- `admin.html`: Google sign-in for the two equal Super Admin accounts.
+- `dashboard.html`: create/publish albums, upload multiple photos and videos/reels, generate downloadable album QR codes, and upload/replace the studio logo.
+- `gallery.html`: displays published albums and their uploaded photos/videos.
+- Firestore and Storage security rules allow writes only for the two verified Owner Gmail accounts; no staff accounts are included.
+
+## Required before live use
+Firebase is not connected until the owner fills the Web App values in `firebase-config.js`, enables Google Authentication, creates Firestore and Storage, and publishes `firestore.rules` and `storage.rules`. Follow `FIREBASE_SETUP_HI.md`. The exact previously shared camera-logo image was not present in the accessible project files, so upload that original logo from Owner Dashboard after Firebase is connected.
