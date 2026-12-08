@@ -1,12 +1,28 @@
 rules_version = '2';
 service firebase.storage {
- match /b/{bucket}/o {
-  function isOwner(){return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email in ['vishalparma.9696@gmail.com','brotherstudio11.11@gmail.com'];}
-  match /branding/{fileName} { allow read: if true; allow write: if isOwner() && request.resource.size < 20*1024*1024 && request.resource.contentType.matches('image/.*'); }
-  match /albums/{albumId}/{fileName=**} {
-   allow read: if isOwner() || firestore.get(/databases/(default)/documents/albums/$(albumId)).data.published == true;
-   allow write: if isOwner() && request.resource.size < 500*1024*1024 && request.resource.contentType.matches('(image/.*|video/.*)');
+  match /b/{bucket}/o {
+    function isOwner() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'vishalparma.9696@gmail.com',
+          'brotherstudio11.11@gmail.com'
+        ];
+    }
+    function albumIsPublic(albumId) {
+      return firestore.get(/databases/(default)/documents/albums/$(albumId)).data.published == true;
+    }
+    match /albums/{albumId}/{fileName} {
+      allow read: if isOwner() || albumIsPublic(albumId);
+      allow write: if isOwner()
+        && request.resource.size < 100 * 1024 * 1024
+        && request.resource.contentType.matches('(image/.*|video/.*)');
+    }
+    match /branding/{fileName} {
+      allow read: if true;
+      allow write: if isOwner()
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+    match /{allPaths=**} { allow read, write: if false; }
   }
-  match /{allPaths=**} { allow read, write: if false; }
- }
 }
