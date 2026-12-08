@@ -8,7 +8,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-ap
 import{getFirestore,collection,getDocs,query,where,orderBy,doc,getDoc}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import{firebaseConfig}from"./firebase-config.js";
 const content=document.getElementById("content"),status=document.getElementById("status"),count=document.getElementById("count"),back=document.getElementById("back");
-const params=new URLSearchParams(location.search),albumId=params.get("album");
+const params=new URLSearchParams(location.search),albumId=params.get("event")||params.get("album");
 const ready=firebaseConfig&&firebaseConfig.apiKey&&firebaseConfig.projectId&&firebaseConfig.appId;
 function msg(t){status.textContent=t}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -16,12 +16,12 @@ if(!ready){count.textContent="Gallery setup pending";msg("Online albums चा�
 else try{
  const db=getFirestore(initializeApp(firebaseConfig));
  if(albumId){
-  const albumSnap=await getDoc(doc(db,"albums",albumId));
+  const albumSnap=await getDoc(doc(db,"events",albumId));
   if(!albumSnap.exists()||!albumSnap.data().published){count.textContent="Album unavailable";msg("यह album उपलब्ध नहीं है या अभी प्रकाशित नहीं किया गया है।");}
   else{
    const album=albumSnap.data();document.getElementById("title").textContent=album.name||"Event Album";
-   document.getElementById("intro").textContent=(album.category||"Event")+" · "+(album.date||"")+" — BROTHER STUDIO";
-   const snap=await getDocs(query(collection(db,"albums",albumId,"media"),orderBy("createdAt","desc")));
+   document.getElementById("intro").textContent=(album.category||"Event")+" · "+(album.eventDate||"")+" — BROTHER STUDIO";
+   const snap=await getDocs(query(collection(db,"events",albumId,"media"),orderBy("createdAt","desc")));
    count.textContent=snap.size+" photos / videos";back.hidden=false;back.onclick=()=>location.href="gallery.html";
    snap.forEach(d=>{const m=d.data(),el=document.createElement("article");el.className="media";
     if(m.type==="video"){el.innerHTML='<video controls playsinline preload="metadata"></video><p></p>';el.querySelector("video").src=m.url;}
@@ -36,7 +36,7 @@ else try{
   snap.forEach(d=>{const a=d.data(),el=document.createElement("article");el.className="album";
    el.innerHTML='<h2></h2><p></p><a class="btn">Open Album →</a>';
    el.querySelector("h2").textContent=a.name||"Event Album";
-   el.querySelector("p").textContent=(a.category||"Event")+" · "+(a.date||"");
+   el.querySelector("p").textContent=(a.category||"Event")+" · "+(a.eventDate||"");
    el.querySelector("a").href="gallery.html?event="+encodeURIComponent(d.id);content.appendChild(el);
   });
   msg(snap.empty?"अभी कोई album publish नहीं है।":"Published albums ready.");
