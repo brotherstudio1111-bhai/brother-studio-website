@@ -31,13 +31,13 @@ else try{
    msg(snap.empty?"इस album में अभी media upload नहीं हुआ है।":"Album loaded successfully.");
   }
  }else{
-  const snap=await getDocs(query(collection(db,"albums"),where("published","==",true),orderBy("createdAt","desc")));
+  const snap=await getDocs(query(collection(db,"events"),where("published","==",true),orderBy("createdAt","desc")));
   count.textContent=snap.size+" published albums";
   snap.forEach(d=>{const a=d.data(),el=document.createElement("article");el.className="album";
    el.innerHTML='<h2></h2><p></p><a class="btn">Open Album →</a>';
    el.querySelector("h2").textContent=a.name||"Event Album";
    el.querySelector("p").textContent=(a.category||"Event")+" · "+(a.date||"");
-   el.querySelector("a").href="gallery.html?album="+encodeURIComponent(d.id);content.appendChild(el);
+   el.querySelector("a").href="gallery.html?event="+encodeURIComponent(d.id);content.appendChild(el);
   });
   msg(snap.empty?"अभी कोई album publish नहीं है।":"Published albums ready.");
  }
