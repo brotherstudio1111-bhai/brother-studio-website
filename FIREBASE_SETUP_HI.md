@@ -11,9 +11,9 @@
 
 ## 2. Database और Storage
 1. Firestore Database → Create database.
-2. Storage → Get started.
-3. Firebase Console → Firestore Rules में repository की `firestore.rules` सामग्री publish करें। इसमें दो Owner Gmail को बराबर अधिकार दिए गए हैं।
-4. Storage Rules में repository की `storage.rules` सामग्री publish करें। यह `events/{eventId}/` में फोटो/वीडियो और `branding/` में logo upload को सुरक्षित करता है।
+2. Firestore database को `asia-south1 (Mumbai)` location में बनाएं और Production mode चुनें.\n3. Firebase Storage फिलहाल चालू नहीं हो पा रहा है क्योंकि आपके project पर Blaze billing माँगी जा रही है. बिना billing के dashboard में albums बनाए जा सकते हैं, लेकिन photo/video/logo uploads काम नहीं करेंगे. Drive API का कनेक्शन भी अभी पूरा नहीं हुआ है; Google Drive folder link अपने-आप website upload integration नहीं बनाता.
+4. Firebase Console → Firestore Rules में repository की `firestore.rules` सामग्री publish करें। इसमें दो Owner Gmail को बराबर अधिकार दिए गए हैं।
+5. Storage Rules में repository की `storage.rules` सामग्री publish करें। यह `events/{eventId}/` में फोटो/वीडियो और `branding/` में logo upload को सुरक्षित करता है।
 5. दोनों मालिकों को Google sign-in से account बनाना होगा। Rules केवल verified Google email `vishalparma.9696@gmail.com` और `brotherstudio11.11@gmail.com` को owner अधिकार देते हैं। दोनों बराबर owner हैं; कोई staff role नहीं है।
 
 ## 3. Deploy
