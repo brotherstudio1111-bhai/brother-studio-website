@@ -3,8 +3,8 @@ service firebase.storage {
  match /b/{bucket}/o {
   function isOwner(){return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email in ['vishalparma.9696@gmail.com','brotherstudio11.11@gmail.com'];}
   match /branding/{fileName} { allow read: if true; allow write: if isOwner() && request.resource.size < 20*1024*1024 && request.resource.contentType.matches('image/.*'); }
-  match /events/{eventId}/{fileName=**} {
-   allow read: if isOwner() || firestore.get(/databases/(default)/documents/events/$(eventId)).data.published == true;
+  match /albums/{albumId}/{fileName=**} {
+   allow read: if isOwner() || firestore.get(/databases/(default)/documents/albums/$(albumId)).data.published == true;
    allow write: if isOwner() && request.resource.size < 500*1024*1024 && request.resource.contentType.matches('(image/.*|video/.*)');
   }
   match /{allPaths=**} { allow read, write: if false; }
