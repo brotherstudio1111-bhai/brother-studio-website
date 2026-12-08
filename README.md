@@ -25,3 +25,17 @@ Send the two public studio phone numbers, two owner Gmail addresses, Instagram p
 
 ## Security and camera notes
 Owner access must use real authentication and server-side authorization; frontend email checks are not secure. Private event galleries need protected storage and event permissions. Face search needs explicit consent, event-scoped processing and deletion controls. Direct browser connection is not compatible with every camera; a tested desktop bridge/model-specific SDK and manual upload fallback are needed. Add backups, trash and restore before enabling permanent media deletion.
+
+
+## Owner access — current status
+- An Owner Admin Login screen is available at `admin.html`.
+- The form is intentionally **not connected to authentication** yet. It does not store or transmit passwords.
+- The two owner email addresses supplied by the studio owner must be added as authorized users in the chosen authentication provider (for example, Firebase Authentication) during private backend setup. They are deliberately not hard-coded into this public repository.
+- Do not commit passwords, OTPs, API keys, Firebase service-account files, or database secrets to GitHub.
+
+## Next implementation steps
+1. Configure Firebase project and authorized owner accounts.
+2. Add role-based owner/staff access and protected dashboard routes.
+3. Add secure event creation, private gallery uploads, QR invite tokens and download permissions.
+4. Add a backend for consent-based selfie matching.
+5. Build a desktop camera uploader using supported tethering SDKs/workflows for the studio's camera models (Canon, Nikon, Sony and other supported devices).
