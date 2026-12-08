@@ -83,9 +83,10 @@ export async function uploadEventFiles(user,eventId,files,onProgress=()=>{}) {
     const url=await new Promise((resolve,reject)=>{
       task.on("state_changed",s=>onProgress(file.name,s.bytesTransferred/s.totalBytes),reject,async()=>resolve(await getDownloadURL(task.snapshot.ref)));
     });
-    uploaded.push({name:file.name,path,url,type:file.type,size:file.size});
+    const item={name:file.name,path,url,type:file.type,size:file.size,createdAt:serverTimestamp()};
+    await addDoc(collection(db,"events",eventId,"media"),item);
+    uploaded.push(item);
   }
-  const {updateDoc,doc,increment}=await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
   const photoCount=uploaded.filter(x=>x.type.startsWith("image/")).length;
   const videoCount=uploaded.filter(x=>x.type.startsWith("video/")).length;
   if(uploaded.length) await updateDoc(doc(db,"events",eventId),{photoCount:photoCount,videoCount:videoCount,updatedAt:serverTimestamp()});
