@@ -1,1 +1,45 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gallery | BROTHER STUDIO</title><style>*{box-sizing:border-box}body{margin:0;background:#050505;color:#fff;font:15px Arial}header{padding:14px 5%;border-bottom:1px solid #e10d20;display:flex;align-items:center;gap:14px}header img{max-width:90px;max-height:54px;object-fit:contain}a{color:white}main{max-width:1150px;margin:30px auto;padding:18px}.intro{background:linear-gradient(135deg,#1a1010,#101010);border:1px solid #a17a3d;border-radius:16px;padding:25px;margin-bottom:22px}h1{font-size:clamp(32px,6vw,50px);color:#f2bd49;margin:8px 0}p{color:#bbb;line-height:1.6}.albums{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.album,.media{border:1px solid #76592d;padding:16px;border-radius:12px;background:#111}.album h2{margin:0 0 7px}.btn{display:inline-block;background:#e10d20;padding:11px 17px;border-radius:25px;text-decoration:none;border:0}.mediaGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.media img,.media video{width:100%;max-height:340px;object-fit:contain;background:#000;border-radius:8px}.hide{display:none}.muted{color:#999;font-size:13px}</style></head><body><header><img id="studioLogo" class="hide" alt="Brother Studio logo"><b>BROTHER STUDIO PHOTOGRAPHY</b><a style="margin-left:auto" href="index.html">← Home</a></header><main><section class="intro"><small>CAPTURE · CREATE · INSPIRE</small><h1 id="heading">Our Gallery</h1><p id="message">Owner द्वारा प्रकाशित albums और cinematic reels यहां दिखाई देंगे।</p></section><section id="albumList" class="albums"><p>Gallery load हो रही है…</p></section><section id="mediaSection" class="hide"><p><a class="btn" href="gallery.html">← सभी Albums</a></p><h2 id="albumTitle"></h2><div id="mediaGrid" class="mediaGrid"></div></section><p class="muted" id="status"></p></main><script type="module">import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";import{getFirestore,collection,getDocs,query,where,doc,getDoc}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";import{firebaseConfig}from"./firebase-config.js";const $=id=>document.getElementById(id);const ready=firebaseConfig&&firebaseConfig.apiKey&&firebaseConfig.projectId;if(!ready){$("albumList").innerHTML="<p>Gallery publishing setup बाकी है।</p>";}else{const db=getFirestore(initializeApp(firebaseConfig));try{const branding=await getDoc(doc(db,"settings","branding"));if(branding.exists()&&branding.data().logoUrl){$("studioLogo").src=branding.data().logoUrl;$("studioLogo").classList.remove("hide");}const params=new URLSearchParams(location.search),selected=params.get("album");if(selected){const a=await getDoc(doc(db,"albums",selected));if(!a.exists()||!a.data().published)throw new Error("यह album उपलब्ध नहीं है।");$("albumList").classList.add("hide");$("mediaSection").classList.remove("hide");$("albumTitle").textContent=a.data().name;const snap=await getDocs(collection(db,"albums",selected,"media"));$("mediaGrid").innerHTML=snap.docs.map(d=>{const m=d.data();return m.type==="video"?'<div class="media"><video controls playsinline preload="metadata" src="'+safeUrl(m.url)+'"></video><p>'+esc(m.name)+'</p></div>':'<div class="media"><a href="'+safeUrl(m.url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+safeUrl(m.url)+'" alt="'+esc(m.name)+'"></a><p>'+esc(m.name)+'</p></div>';}).join("")||"<p>इस album में अभी media नहीं है।</p>";}else{const snap=await getDocs(query(collection(db,"albums"),where("published","==",true)));$("albumList").innerHTML=snap.docs.map(d=>{const a=d.data();return '<a class="album" href="gallery.html?album='+encodeURIComponent(d.id)+'"><h2>'+esc(a.name)+'</h2><p>'+esc(a.category||"Photography")+'</p><span class="muted">'+(a.mediaCount||0)+' Photos / Videos</span></a>';}).join("")||"<p>अभी कोई album प्रकाशित नहीं है। जल्द वापस आएं!</p>";}}catch(e){$("status").textContent=e.message;}}function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}function safeUrl(s){try{const u=new URL(s);return u.protocol==="https:"?u.href:"#"}catch{return "#"}};</script></body></html>
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>Gallery | BROTHER STUDIO</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050505;color:#fff;font:15px Arial,sans-serif}header{padding:16px 5%;border-bottom:1px solid #e7192b;display:flex;justify-content:space-between;align-items:center}a{color:#f1c66f}main{max-width:1200px;margin:30px auto;padding:18px}.hero{padding:26px;border:1px solid #86642f;border-radius:16px;background:radial-gradient(circle at 90% 0,#421116,#111 55%)}h1{font-size:clamp(32px,6vw,52px);color:#f2bd49;margin:8px 0}p{color:#bbb;line-height:1.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px}.album,.media{background:#111;border:1px solid #49352a;border-radius:12px;overflow:hidden}.album{padding:18px}.media img,.media video{width:100%;height:220px;object-fit:cover;display:block;background:#171717}.media p{padding:0 12px;font-size:12px}.btn{display:inline-block;background:#d80d20;color:#fff;padding:11px 18px;border-radius:24px;text-decoration:none;border:0;cursor:pointer}.muted{color:#aaa}.status{padding:14px;border:1px dashed #555;border-radius:10px;margin-top:16px;color:#d9c28e}.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px}
+</style></head><body><header><a href="index.html">← BROTHER STUDIO</a><span>CLIENT GALLERY</span></header><main><section class="hero"><small>BROTHER STUDIO PHOTOGRAPHY</small><h1 id="title">Our Gallery</h1><p id="intro">Published event albums appear here. Open an album to view its photos and videos.</p><a class="btn" href="index.html">Home</a></section><div class="toolbar"><b id="count">Loading albums…</b><button class="btn" id="back" hidden>← All Albums</button></div><div id="content" class="grid"></div><div id="status" class="status">Connecting to gallery…</div></main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getFirestore,collection,getDocs,query,where,orderBy } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+const content=document.getElementById("content"),status=document.getElementById("status"),count=document.getElementById("count"),back=document.getElementById("back");
+const params=new URLSearchParams(location.search),eventId=params.get("event");
+const configured=firebaseConfig.apiKey&&firebaseConfig.projectId&&firebaseConfig.appId;
+function msg(t){status.textContent=t}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+if(!configured){count.textContent="Gallery not configured";msg("Online albums चालू करने के लिए Firebase config और rules setup करना बाकी है। Owner को FIREBASE_SETUP_HI.md follow करना होगा.");}
+else{
+ try{
+  const db=getFirestore(initializeApp(firebaseConfig));
+  if(eventId){
+   const q=query(collection(db,"events",eventId,"media"),orderBy("createdAt","desc"));
+   const snap=await getDocs(q);content.className="grid";count.textContent=snap.size+" files";
+   document.getElementById("title").textContent="Event Album";
+   document.getElementById("intro").textContent="BROTHER STUDIO द्वारा साझा की गई यादें";
+   back.hidden=false;back.onclick=()=>location.href="gallery.html";
+   snap.forEach(d=>{const m=d.data(),el=document.createElement("article");el.className="media";
+    if((m.type||"").startsWith("video/")){el.innerHTML='<video controls playsinline preload="metadata"></video><p></p>';el.querySelector("video").src=m.url;}
+    else{el.innerHTML='<img loading="lazy" alt="Event photo"><p></p>';el.querySelector("img").src=m.url;}
+    el.querySelector("p").textContent=m.name||"BROTHER STUDIO";content.appendChild(el);
+   });
+   msg(snap.empty?"इस album में अभी photos नहीं हैं।":"Album loaded.");
+  }else{
+   const q=query(collection(db,"events"),where("published","==",true),orderBy("createdAt","desc"));
+   const snap=await getDocs(q);count.textContent=snap.size+" published albums";
+   snap.forEach(d=>{const e=d.data(),el=document.createElement("article");el.className="album";
+    el.innerHTML='<h2></h2><p></p><a class="btn">Open Album →</a>';
+    el.querySelector("h2").textContent=e.name||"Event Album";
+    el.querySelector("p").textContent=(e.category||"Event")+" · "+(e.eventDate||"");
+    el.querySelector("a").href="gallery.html?event="+encodeURIComponent(d.id);
+    content.appendChild(el);
+   });
+   msg(snap.empty?"अभी कोई public album प्रकाशित नहीं है।":"Published albums ready.");
+  }
+ }catch(e){console.error(e);msg("Gallery load नहीं हुई: "+(e.code||e.message)+". Firebase rules/config जाँचें.");count.textContent="Load error";}
+}
+</script></body></html>
