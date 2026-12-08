@@ -8,31 +8,31 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-ap
 import{getFirestore,collection,getDocs,query,where,orderBy,doc,getDoc}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import{firebaseConfig}from"./firebase-config.js";
 const content=document.getElementById("content"),status=document.getElementById("status"),count=document.getElementById("count"),back=document.getElementById("back");
-const albumId=new URLSearchParams(location.search).get("album");
-const ready=firebaseConfig&&firebaseConfig.apiKey&&firebaseConfig.projectId&&firebaseConfig.appId;
+const params=new URLSearchParams(location.search),eventId=params.get("event")||params.get("album");
+const ready=Boolean(firebaseConfig&&firebaseConfig.apiKey&&firebaseConfig.projectId&&firebaseConfig.appId);
 function msg(t){status.textContent=t}
-if(!ready){count.textContent="Gallery setup pending";msg("Online albums चालू करने के लिए Firebase config और rules setup बाकी है। FIREBASE_SETUP_HI.md देखें।");}
+if(!ready){count.textContent="Gallery setup pending";msg("Online albums चालू करने के लिए Firebase Web App config और Firestore rules setup बाकी है।");}
 else try{
  const db=getFirestore(initializeApp(firebaseConfig));
- if(albumId){
-  const albumSnap=await getDoc(doc(db,"albums",albumId));
-  if(!albumSnap.exists()||!albumSnap.data().published){count.textContent="Album unavailable";msg("यह album उपलब्ध नहीं है या प्रकाशित नहीं किया गया है।");}
+ if(eventId){
+  const eventSnap=await getDoc(doc(db,"events",eventId));
+  if(!eventSnap.exists()||!eventSnap.data().published){count.textContent="Album unavailable";msg("यह album उपलब्ध नहीं है या प्रकाशित नहीं किया गया है।");}
   else{
-   const a=albumSnap.data();document.getElementById("title").textContent=a.name||"Event Album";
-   document.getElementById("intro").textContent=(a.category||"Event")+" · "+(a.date||"")+" — BROTHER STUDIO";
-   const snap=await getDocs(query(collection(db,"albums",albumId,"media"),orderBy("createdAt","desc")));
+   const a=eventSnap.data();document.getElementById("title").textContent=a.name||"Event Album";
+   document.getElementById("intro").textContent=(a.category||"Event")+" · "+(a.eventDate||"")+" — BROTHER STUDIO";
+   const snap=await getDocs(query(collection(db,"events",eventId,"media"),orderBy("createdAt","desc")));
    count.textContent=snap.size+" photos / videos";back.hidden=false;back.onclick=()=>location.href="gallery.html";
    snap.forEach(d=>{const m=d.data(),el=document.createElement("article");el.className="media";
-    if(m.type==="video"){el.innerHTML='<video controls playsinline preload="metadata"></video><p></p>';el.querySelector("video").src=m.url;}
-    else{el.innerHTML='<img loading="lazy" alt="BROTHER STUDIO event photo"><p></p>';el.querySelector("img").src=m.url;}
-    el.querySelector("p").textContent=m.name||"BROTHER STUDIO";content.appendChild(el);
+    if(m.type==="video"){const v=document.createElement("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.src=m.url;el.appendChild(v);}
+    else{const img=document.createElement("img");img.loading="lazy";img.alt="BROTHER STUDIO event photo";img.src=m.url;el.appendChild(img);}
+    const caption=document.createElement("p");caption.textContent=m.name||"BROTHER STUDIO";el.appendChild(caption);content.appendChild(el);
    });
    msg(snap.empty?"इस album में अभी media नहीं है।":"Album loaded successfully.");
   }
  }else{
-  const snap=await getDocs(query(collection(db,"albums"),where("published","==",true),orderBy("createdAt","desc")));
+  const snap=await getDocs(query(collection(db,"events"),where("published","==",true),orderBy("createdAt","desc")));
   count.textContent=snap.size+" published albums";
-  snap.forEach(d=>{const a=d.data(),el=document.createElement("article");el.className="album";el.innerHTML='<h2></h2><p></p><a class="btn">Open Album →</a>';el.querySelector("h2").textContent=a.name||"Event Album";el.querySelector("p").textContent=(a.category||"Event")+" · "+(a.date||"");el.querySelector("a").href="gallery.html?album="+encodeURIComponent(d.id);content.appendChild(el)});
+  snap.forEach(d=>{const a=d.data(),el=document.createElement("article");el.className="album";const h=document.createElement("h2");h.textContent=a.name||"Event Album";const p=document.createElement("p");p.textContent=(a.category||"Event")+" · "+(a.eventDate||"");const link=document.createElement("a");link.className="btn";link.textContent="Open Album →";link.href="gallery.html?event="+encodeURIComponent(d.id);el.append(h,p,link);content.appendChild(el)});
   msg(snap.empty?"अभी कोई album publish नहीं है।":"Published albums ready.");
  }
 }catch(e){console.error(e);count.textContent="Gallery error";msg("Gallery load नहीं हुई: "+(e.code||e.message)+". Firebase config/rules जाँचें।")}
