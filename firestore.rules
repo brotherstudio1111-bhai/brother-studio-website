@@ -2,10 +2,13 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function isOwner(){return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email in ['vishalparma.9696@gmail.com','brotherstudio11.11@gmail.com'];}
-  match /events/{eventId} {
+  match /albums/{albumId} {
    allow read: if isOwner() || resource.data.published == true;
    allow create, update, delete: if isOwner();
-   match /media/{mediaId} { allow read: if isOwner() || get(/databases/$(database)/documents/events/$(eventId)).data.published == true; allow create, update, delete: if isOwner(); }
+   match /media/{mediaId} {
+    allow read: if isOwner() || get(/databases/$(database)/documents/albums/$(albumId)).data.published == true;
+    allow create, update, delete: if isOwner();
+   }
   }
   match /settings/{settingId} { allow read: if true; allow create, update, delete: if isOwner(); }
   match /{document=**} { allow read, write: if false; }
