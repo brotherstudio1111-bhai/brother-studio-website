@@ -1,31 +1,22 @@
 # BROTHER STUDIO Google Drive Upload (Apps Script)
 
-This is a separate, owner-authenticated upload portal for the existing Restricted Drive folder.
-
-## Security model
-- Deploy the web app to **execute as: User accessing the web app**.
-- Access setting: **Anyone with Google account** (not anonymous).
-- Server code checks the active Google account against the two exact owner emails.
-- Each owner must be an Editor on the shared Drive folder and authorize Drive access individually.
-- Files are created in the existing folder. The script does not change folder or file sharing.
-- Never deploy as "execute as me" and never add a shared secret to the public website.
+यह Apps Script portal मौजूदा Drive folder में फोटो/वीडियो अपलोड करता है। यह Firebase Storage का विकल्प नहीं, बल्कि अलग Drive upload portal है।
 
 ## Setup
-1. Sign in to script.google.com using one of the owner accounts.
-2. Create a new standalone Apps Script project named BROTHER STUDIO Media Upload.
-3. Replace Code.gs with the contents of Code.gs from this folder.
-4. Add an HTML file named Index and paste the contents of Index.html.
-5. In Project Settings, enable "Show appsscript.json manifest file in editor", then replace it with appsscript.json from this folder.
-6. Save. Run getUploadStatus once from the editor and authorize the requested Drive and email permissions.
-7. Deploy > New deployment > Web app:
+1. Google Apps Script में उसी प्रोजेक्ट को खोलें जिसमें deployment बनाना है।
+2. Code.gs की पूरी सामग्री को `apps-script/Code.gs` से बदलें।
+3. HTML file का नाम ठीक `Index` रखें और उसमें `apps-script/Index.html` की सामग्री डालें।
+4. Save करें।
+5. दोनों Owner Google accounts को Drive folder पर Editor access दें:
+   https://drive.google.com/drive/folders/1wVWoLjwdSFodoyXtvwHHZKpzgWiakFVm
+6. Deploy > New deployment > Web app:
    - Execute as: User accessing the web app
    - Who has access: Anyone with Google account
-8. Deploy and copy the /exec URL. Repeat the web-app authorization/check while signed in as the second owner.
-9. Confirm the shared Drive folder is still Restricted and both owner accounts have Editor access.
+7. दोनों Owners अलग-अलग login करके permissions approve करें और portal test करें।
 
-## Limits
-- This first portal accepts image/video files up to 15 MB each.
-- Larger videos should be uploaded directly in Google Drive until a resumable Drive API integration is configured.
-- This portal is separate from the Firebase dashboard. The website button can be connected after the /exec URL is supplied and both owner tests pass.
-
-Do not use an anonymous deployment or a public shared secret. If Apps Script does not return the active owner's email, stop; do not weaken the owner check.
+## Security and limits
+- Script checks the active Google account against the two Owner email addresses.
+- Uploads are limited to image/video and 15 MB per file.
+- Do not change execution to "Me" for this owner-gated version.
+- Apps Script identity may be unavailable in some account/deployment contexts. If the portal says owner email is blank, do not loosen access; stop and troubleshoot.
+- This is a standalone upload portal. It does not yet create Firestore media records or attach Drive files to a specific album. That integration is a later step after successful owner-only upload testing.
