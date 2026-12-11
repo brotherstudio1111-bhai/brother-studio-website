@@ -2,80 +2,62 @@
 <html lang="hi">
 <head>
   <base target="_top">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    *{box-sizing:border-box}body{margin:0;background:#080808;color:#f7f7f7;font:15px Arial,sans-serif;padding:20px}
-    main{max-width:720px;margin:20px auto;background:#151515;border:1px solid #69452b;border-radius:16px;padding:22px}
-    h1{font-size:23px;margin:0 0 8px}p{color:#bbb;line-height:1.55}.gold{color:#e6bd72}
-    input{width:100%;padding:12px;background:#090909;color:white;border:1px solid #555;border-radius:9px;margin:12px 0}
-    button{border:0;border-radius:25px;padding:12px 20px;background:#d7192b;color:white;font-weight:bold}
-    button:disabled{opacity:.5}.status{padding:12px;background:#222;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
-    .files{display:grid;gap:8px;margin:12px 0}.file{padding:10px;border:1px solid #393939;border-radius:8px}
-    a{color:#e6bd72}.small{font-size:12px}
+    body{margin:0;background:#080808;color:#fff;font:15px Arial,sans-serif;padding:18px}
+    main{max-width:620px;margin:20px auto;background:#151515;border:1px solid #75402d;border-radius:16px;padding:22px}
+    h1{color:#e8bd68;font-size:24px}p{color:#ccc;line-height:1.5}
+    input,button{width:100%;box-sizing:border-box;margin:9px 0;padding:13px;border-radius:9px}
+    input{background:#080808;color:#fff;border:1px solid #555}
+    button{background:#d7192a;color:#fff;border:0;font-weight:bold}
+    button:disabled{opacity:.5}.status{color:#e7c778;overflow-wrap:anywhere}
+    .small{font-size:12px;color:#aaa}
   </style>
 </head>
-<body><main>
+<body>
+<main>
   <h1>📷 BROTHER STUDIO</h1>
-  <p class="gold">Secure Owner Media Upload</p>
-  <p id="identity">Checking Google owner access…</p>
-  <p>यहाँ अपलोड की गई फाइलें आपके Restricted Google Drive फ़ोल्डर में सेव होंगी। फाइलें Public नहीं की जाएँगी।</p>
-  <input id="files" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/heic,video/mp4,video/quicktime,video/webm" multiple>
-  <p class="small">अभी प्रति फाइल अधिकतम 15 MB। बड़ी वीडियो फाइलें सीधे Google Drive फ़ोल्डर में अपलोड करें।</p>
-  <div id="list" class="files"></div>
-  <button id="upload" disabled>Upload selected files</button>
-  <p id="status" class="status">Checking…</p>
-  <p><a href="https://drive.google.com/drive/folders/1wVWoLjwdSFodoyXtvwHHZKpzgWiakFVm" target="_blank" rel="noopener">Open BROTHER STUDIO Drive folder</a></p>
+  <p>Owner Media Upload · Google Drive</p>
+  <p id="owner" class="small">Owner access जाँचा जा रहा है…</p>
+  <input id="files" type="file" accept="image/*,video/*" multiple>
+  <button id="upload" disabled>फोटो / वीडियो अपलोड करें</button>
+  <p id="status" class="status">कृपया प्रतीक्षा करें…</p>
+  <p class="small">एक फाइल अधिकतम 15 MB। केवल अधिकृत दो Owner accounts।</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 let ready=false;
 google.script.run.withSuccessHandler(info=>{
-  ready=true;
-  $("identity").textContent="Signed in: "+info.owner+" · Owner verified";
-  $("status").textContent="Connected to Drive folder: "+info.folderName;
-  $("upload").disabled=false;
+  ready=true;$("upload").disabled=false;
+  $("owner").textContent="Owner: "+info.email+" · Folder: "+info.folder;
+  $("status").textContent="Upload के लिए तैयार।";
 }).withFailureHandler(err=>{
-  $("identity").textContent="Owner verification failed";
-  $("status").textContent=err.message||String(err);
+  $("status").textContent="Access error: "+err.message;
 }).getUploadStatus();
 
-$("files").addEventListener("change",()=>{
-  $("list").innerHTML="";
-  [...$("files").files].forEach(f=>{
-    const d=document.createElement("div");d.className="file";
-    d.textContent=f.name+" · "+(f.size/1024/1024).toFixed(1)+" MB";
-    $("list").appendChild(d);
-  });
-});
-$("upload").addEventListener("click",async()=>{
+$("upload").onclick=async()=>{
   const files=[...$("files").files];
-  if(!ready||!files.length){$("status").textContent="पहले फाइल चुनें।";return;}
+  if(!files.length){$("status").textContent="पहले फोटो या वीडियो चुनें।";return;}
   $("upload").disabled=true;
-  const links=[];
   try{
     for(let i=0;i<files.length;i++){
       const f=files[i];
-      if(f.size>15*1024*1024)throw new Error(f.name+": file 15 MB से बड़ी है।");
-      $("status").textContent="Uploading "+(i+1)+"/"+files.length+": "+f.name;
-      const base64=await new Promise((resolve,reject)=>{
-        const reader=new FileReader();
-        reader.onload=()=>resolve(String(reader.result).split(",")[1]);
-        reader.onerror=()=>reject(new Error("File could not be read."));
-        reader.readAsDataURL(f);
+      if(f.size>15*1024*1024)throw new Error(f.name+" 15 MB से बड़ी है।");
+      if(!(f.type.startsWith("image/")||f.type.startsWith("video/")))continue;
+      $("status").textContent="अपलोड हो रहा है: "+f.name+" ("+(i+1)+"/"+files.length+")";
+      const data=await new Promise((resolve,reject)=>{
+        const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=()=>reject(new Error("फाइल पढ़ी नहीं जा सकी।"));r.readAsDataURL(f);
       });
       const result=await new Promise((resolve,reject)=>{
-        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)
-          .uploadMedia({name:f.name,mimeType:f.type,base64});
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).uploadMedia({name:f.name,mimeType:f.type,data});
       });
-      links.push(result.name+"\n"+result.url);
+      $("status").textContent="अपलोड हुआ: "+result.name;
     }
-    $("status").textContent="Upload complete!\n"+links.join("\n\n");
-    $("files").value="";$("list").innerHTML="";
-  }catch(err){
-    $("status").textContent="Upload stopped: "+(err.message||String(err))+
-      (links.length?"\n\nAlready uploaded:\n"+links.join("\n\n"):"");
-  }finally{$("upload").disabled=false;}
-});
+    $("files").value="";
+    $("status").textContent="सभी चुनी हुई फाइलें Drive में अपलोड हो गईं।";
+  }catch(err){$("status").textContent="Upload error: "+err.message;}
+  finally{$("upload").disabled=false;}
+};
 </script>
-</body></html>
+</body>
+</html>
