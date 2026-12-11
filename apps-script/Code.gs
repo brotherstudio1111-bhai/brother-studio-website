@@ -8,56 +8,47 @@ const CONFIG = {
 };
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile("Index")
-    .setTitle("BROTHER STUDIO - Secure Media Upload")
-    .addMetaTag("viewport", "width=device-width, initial-scale=1");
+  const email = getOwnerEmail_();
+  if (!email) {
+    return HtmlService.createHtmlOutput(
+      "<h2>BROTHER STUDIO</h2><p>कृपया अधिकृत Owner Gmail से Google Apps Script खोलें और access अनुमति दें।</p>"
+    ).setTitle("BROTHER STUDIO Upload");
+  }
+  return HtmlService.createTemplateFromFile("Index")
+    .evaluate()
+    .setTitle("BROTHER STUDIO Drive Upload")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function getUploadStatus() {
-  const email = getAuthorizedOwner_();
+  const email = getOwnerEmail_();
+  if (!email) throw new Error("यह Gmail BROTHER STUDIO Owner सूची में नहीं है।");
   const folder = DriveApp.getFolderById(CONFIG.FOLDER_ID);
-  return {
-    ok: true,
-    owner: email,
-    folderName: folder.getName(),
-    maxFileMB: CONFIG.MAX_FILE_BYTES / (1024 * 1024)
-  };
+  return { ok: true, email: email, folder: folder.getName(), maxBytes: CONFIG.MAX_FILE_BYTES };
 }
 
-function uploadMedia(fileData) {
-  const email = getAuthorizedOwner_();
-  if (!fileData || !fileData.name || !fileData.mimeType || !fileData.base64) {
-    throw new Error("File data missing. Please choose a file again.");
+function uploadMedia(payload) {
+  const email = getOwnerEmail_();
+  if (!email) throw new Error("Owner access denied.");
+  if (!payload || !payload.name || !payload.mimeType || !payload.data) {
+    throw new Error("फाइल की जानकारी अधूरी है।");
   }
-
-  const bytes = Utilities.base64Decode(fileData.base64);
+  const bytes = Utilities.base64Decode(payload.data);
   if (bytes.length > CONFIG.MAX_FILE_BYTES) {
-    throw new Error("Per-file limit is 15 MB. Please choose a smaller file.");
+    throw new Error("एक फाइल की अधिकतम सीमा 15 MB है।");
   }
-  const mime = String(fileData.mimeType);
-  if (!/^(image\/(jpeg|png|gif|webp|heic)|video\/(mp4|quicktime|webm))$/i.test(mime)) {
-    throw new Error("Only common photo formats and MP4/MOV/WebM videos are allowed.");
+  const mime = String(payload.mimeType);
+  if (!(mime.startsWith("image/") || mime.startsWith("video/"))) {
+    throw new Error("सिर्फ फोटो और वीडियो अपलोड कर सकते हैं।");
   }
-
-  const safeName = String(fileData.name).replace(/[^a-zA-Z0-9._ -]/g, "_").slice(0, 120);
-  const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMdd_HHmmss");
-  const blob = Utilities.newBlob(bytes, mime, stamp + "_" + safeName);
   const folder = DriveApp.getFolderById(CONFIG.FOLDER_ID);
+  const safeName = String(payload.name).replace(/[\\\\/:*?"<>|]/g, "_");
+  const blob = Utilities.newBlob(bytes, mime, safeName);
   const file = folder.createFile(blob);
-  // Do not change file or folder sharing. The Drive folder remains Restricted.
-  return {
-    ok: true,
-    name: file.getName(),
-    url: file.getUrl(),
-    size: file.getSize(),
-    uploadedBy: email
-  };
+  return { ok: true, name: file.getName(), id: file.getId(), url: file.getUrl(), type: mime.startsWith("video/") ? "video" : "image" };
 }
 
-function getAuthorizedOwner_() {
+function getOwnerEmail_() {
   const email = String(Session.getActiveUser().getEmail() || "").toLowerCase();
-  if (!email || CONFIG.ALLOWED_OWNERS.indexOf(email) === -1) {
-    throw new Error("Owner access denied. Sign in to Apps Script with one of the two authorized owner Google accounts.");
-  }
-  return email;
+  return CONFIG.ALLOWED_OWNERS.indexOf(email) >= 0 ? email : "";
 }
