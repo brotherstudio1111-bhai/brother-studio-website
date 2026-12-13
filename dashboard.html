@@ -16,7 +16,7 @@ import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signOut}fro
 import{getFirestore,collection,addDoc,getDocs,doc,updateDoc,serverTimestamp,query,orderBy,setDoc}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import{firebaseConfig}from"./firebase-config.js";
 const owners=["vishalparma.9696@gmail.com","brotherstudio11.11@gmail.com"];
-const DRIVE_UPLOAD_URL="https://script.google.com/macros/s/AKfycbxRvWB9ydx1vkyqC1uxHgmqZ8LyrX8d8DVDJ806Q0XJzDsAa2Et0Y9H3bT5NXhM3EUSOg/exec";
+const DRIVE_UPLOAD_URL="https://script.google.com/macros/s/AKfycbw8enubvw1Zn4oFhybUlG3oLAVljiu6KPOynXpwnI2bNS_S9P8ZphD-TCOcpApThundhA/exec";
 const $=id=>document.getElementById(id);const notice=$("notice");let auth,db,currentUser,albums=[];
 const ready=firebaseConfig&&firebaseConfig.apiKey&&firebaseConfig.authDomain&&firebaseConfig.projectId&&firebaseConfig.appId;
 if(!ready){notice.textContent="अभी Firebase project details firebase-config.js में भरनी बाकी हैं। इसके बाद दोनों Google Owner accounts से सुरक्षित login चालू होगा।";$("ownerEmail").textContent="Owner access not configured";$("logout").classList.add("hide");}
