@@ -8,7 +8,8 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-ap
 import{getFirestore,collection,getDocs,query,where,orderBy,doc,getDoc}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import{firebaseConfig}from"./firebase-config.js";
 const content=document.getElementById("content"),status=document.getElementById("status"),count=document.getElementById("count"),back=document.getElementById("back");
-const params=new URLSearchParams(location.search),eventId=params.get("event")||params.get("album"),categoryParam=params.get("category")||"";\nconst categoryFilter=document.getElementById("categoryFilter");if(categoryFilter){categoryFilter.value=categoryParam;categoryFilter.onchange=()=>{const u=new URL("gallery.html",location.href);if(categoryFilter.value)u.searchParams.set("category",categoryFilter.value);location.href=u.href;};}
+const params=new URLSearchParams(location.search),eventId=params.get("event")||params.get("album"),categoryParam=params.get("category")||"";
+const categoryFilter=document.getElementById("categoryFilter");if(categoryFilter){categoryFilter.value=categoryParam;categoryFilter.onchange=()=>{const u=new URL("gallery.html",location.href);if(categoryFilter.value)u.searchParams.set("category",categoryFilter.value);location.href=u.href;};}
 const ready=Boolean(firebaseConfig&&firebaseConfig.apiKey&&firebaseConfig.projectId&&firebaseConfig.appId);
 function msg(t){status.textContent=t}
 if(!ready){count.textContent="Gallery setup pending";msg("Online albums चालू करने के लिए Firebase Web App config और Firestore rules setup बाकी है।");}
