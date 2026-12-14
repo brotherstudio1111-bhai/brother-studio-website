@@ -1,44 +1,44 @@
 <!doctype html>
-<html lang="hi"><head><base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 body{margin:0;background:#080808;color:#fff;font:15px Arial,sans-serif;padding:16px}main{max-width:680px;margin:18px auto;background:#151515;border:1px solid #75402d;border-radius:16px;padding:20px}h1{color:#e8bd68;font-size:23px}p{color:#ccc;line-height:1.5}input,button{width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border-radius:9px}input{background:#080808;color:#fff;border:1px solid #555}button{background:#d7192a;color:#fff;border:0;font-weight:bold}button:disabled{opacity:.5}.status{color:#e7c778;overflow-wrap:anywhere}.small{font-size:12px;color:#aaa}.file{border:1px solid #444;border-radius:8px;padding:10px;margin:8px 0}.file button{margin-bottom:0}
 </style></head><body><main>
-<h1>📷 BROTHER STUDIO</h1><p id="albumLine">Selected Album: <b id="album">लोड हो रहा है…</b></p>
+<h1>📷 BROTHER STUDIO</h1><p id="albumLine">Selected Album: <b id="album">Loading…</b></p>
 <p id="owner" class="small">Owner verification…</p>
-<h2 id="uploadHeading">नई फोटो / वीडियो अपलोड करें</h2><input id="files" type="file" accept="image/*,video/*" multiple>
-<button id="upload" disabled>चुनी हुई फाइलें Album में जोड़ें</button>
-<p id="status" class="status">कृपया प्रतीक्षा करें…</p>
-<h2 id="existingHeading">Drive में पहले से मौजूद फोटो</h2><p class="small">आपकी पुरानी टेस्ट फोटो भी चुनकर इसी Album में जोड़ सकते हैं। बाकी फाइलें प्राइवेट रहेंगी।</p>
-<div id="existing" class="small">फाइलें लोड हो रही हैं…</div>
-<p class="small">एक फाइल अधिकतम 15 MB। केवल दोनों verified Owner accounts। Draft Album की फाइलें Private रहेंगी।</p>
+<h2 id="uploadHeading">Upload New Photos / Videos</h2><input id="files" type="file" accept="image/*,video/*" multiple>
+<button id="upload" disabled>Add Selected Files to Album</button>
+<p id="status" class="status">Please wait…</p>
+<h2 id="existingHeading">Existing Photos in Drive</h2><p class="small">You can select existing test photos and add them to this album. All other files remain private.</p>
+<div id="existing" class="small">Loading files…</div>
+<p class="small">Maximum file size: 15 MB. Access is limited to the two verified Owner accounts. Draft album files remain private.</p>
 </main><script>
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.hash.slice(1));
 const idToken=params.get("token"),albumId=params.get("album"),mode=params.get("mode");
 history.replaceState(null,"",location.pathname+location.search);
 let ready=false;
-function fail(e){$("status").textContent="त्रुटि: "+(e&&e.message||e);}
-if(!idToken||(!albumId&&mode!=="logo")){fail({message:"Dashboard से Album चुनकर यह Upload पेज खोलें।"});}
-else if(mode==="logo"){ $("albumLine").style.display="none";$("existingHeading").style.display="none";$("existing").style.display="none";$("uploadHeading").textContent="Studio Logo Upload";$("files").multiple=false;$("files").accept="image/*";$("upload").textContent="Upload Studio Logo";$("owner").textContent="Owner verification…";google.script.run.withSuccessHandler(info=>{$("owner").textContent="Verified Owner: "+info.email;$("status").textContent="अपना original logo चुनें और upload करें।";$("upload").disabled=false;}).withFailureHandler(fail).getLogoUploadStatus(idToken);$("upload").onclick=async()=>{const f=$("files").files[0];if(!f||!f.type.startsWith("image/")){$("status").textContent="पहले image चुनें।";return;}if(f.size>5*1024*1024){$("status").textContent="Logo 5 MB से छोटा होना चाहिए।";return;}$("upload").disabled=true;try{const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(new Error("फाइल पढ़ी नहीं जा सकी।"));r.readAsDataURL(f);});const result=await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej).uploadBrandLogo({idToken,name:f.name,mimeType:f.type,data}));$("status").textContent="Logo save हो गया। Main website refresh करें।";}catch(e){fail(e);}finally{$("upload").disabled=false;}};}
+function fail(e){$("status").textContent="Error: "+(e&&e.message||e);}
+if(!idToken||(!albumId&&mode!=="logo")){fail({message:"Select an album in the Dashboard to open this upload page."});}
+else if(mode==="logo"){ $("albumLine").style.display="none";$("existingHeading").style.display="none";$("existing").style.display="none";$("uploadHeading").textContent="Studio Logo Upload";$("files").multiple=false;$("files").accept="image/*";$("upload").textContent="Upload Studio Logo";$("owner").textContent="Owner verification…";google.script.run.withSuccessHandler(info=>{$("owner").textContent="Verified Owner: "+info.email;$("status").textContent="Select your original logo and upload it.";$("upload").disabled=false;}).withFailureHandler(fail).getLogoUploadStatus(idToken);$("upload").onclick=async()=>{const f=$("files").files[0];if(!f||!f.type.startsWith("image/")){$("status").textContent="Please select an image first.";return;}if(f.size>5*1024*1024){$("status").textContent="The logo must be smaller than 5 MB.";return;}$("upload").disabled=true;try{const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(new Error("Could not read the file."));r.readAsDataURL(f);});const result=await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej).uploadBrandLogo({idToken,name:f.name,mimeType:f.type,data}));$("status").textContent="Logo saved. Refresh the main website.";}catch(e){fail(e);}finally{$("upload").disabled=false;}};}
 else google.script.run.withSuccessHandler(info=>{
  ready=true;$("upload").disabled=false;$("owner").textContent="Owner: "+info.email+" · "+(info.published?"Album Published":"Album Private");
- $("album").textContent=info.albumName;$("status").textContent="Upload तैयार है।";
+ $("album").textContent=info.albumName;$("status").textContent="Upload is ready.";
  const list=info.existing||[];
- $("existing").innerHTML=list.length?list.map(f=>'<div class="file"><b>'+escapeHtml(f.name)+'</b><div>'+Math.round(f.size/1024)+' KB · '+(f.mimeType.startsWith("video/")?"Video":"Photo")+'</div><button data-file="'+f.id+'">इस Album में जोड़ें</button></div>').join(""):"इस Drive folder में अभी कोई photo/video नहीं है।";
+ $("existing").innerHTML=list.length?list.map(f=>'<div class="file"><b>'+escapeHtml(f.name)+'</b><div>'+Math.round(f.size/1024)+' KB · '+(f.mimeType.startsWith("video/")?"Video":"Photo")+'</div><button data-file="'+f.id+'">Add to this Album</button></div>').join(""):"There are no photos or videos in this Drive folder yet.";
  document.querySelectorAll("[data-file]").forEach(b=>b.onclick=()=>attach(b.dataset.file,b));
 }).withFailureHandler(fail).getUploadStatus(idToken,albumId);
 if(mode!=="logo")$("upload").onclick=async()=>{
- const files=[...$("files").files];if(!files.length){$("status").textContent="पहले फोटो या वीडियो चुनें।";return;}
+ const files=[...$("files").files];if(!files.length){$("status").textContent="Please select photos or videos first.";return;}
  $("upload").disabled=true;
- try{for(let i=0;i<files.length;i++){const f=files[i];if(f.size>15*1024*1024)throw new Error(f.name+" 15 MB से बड़ी है।");if(!f.type.startsWith("image/")&&!f.type.startsWith("video/"))continue;
- $("status").textContent="अपलोड हो रहा है: "+f.name+" ("+(i+1)+"/"+files.length+")";
- const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(new Error("फाइल पढ़ी नहीं जा सकी।"));r.readAsDataURL(f);});
+ try{for(let i=0;i<files.length;i++){const f=files[i];if(f.size>15*1024*1024)throw new Error(f.name+" is larger than 15 MB.");if(!f.type.startsWith("image/")&&!f.type.startsWith("video/"))continue;
+ $("status").textContent="Uploading: "+f.name+" ("+(i+1)+"/"+files.length+")";
+ const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(new Error("Could not read the file."));r.readAsDataURL(f);});
  const result=await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej).uploadMedia({idToken,albumId,name:f.name,mimeType:f.type,data}));
- $("status").textContent="Album में जुड़ गया: "+result.name;
- }$("files").value="";$("status").textContent="सभी फाइलें चुने हुए Album में जुड़ गईं।";refreshExisting();
+ $("status").textContent="Added to album: "+result.name;
+ }$("files").value="";$("status").textContent="All files have been added to the selected album.";refreshExisting();
  }catch(e){fail(e);}finally{$("upload").disabled=false;}
 };
-function attach(fileId,button){button.disabled=true;google.script.run.withSuccessHandler(r=>{$("status").textContent="पुरानी फाइल Album में जुड़ गई: "+r.name;button.textContent="जुड़ गई";}).withFailureHandler(e=>{fail(e);button.disabled=false;}).attachExistingMedia({idToken,albumId,fileId});}
-function refreshExisting(){google.script.run.withSuccessHandler(info=>{const list=info.existing||[];$("existing").innerHTML=list.length?list.map(f=>'<div class="file"><b>'+escapeHtml(f.name)+'</b><div>'+Math.round(f.size/1024)+' KB</div><button data-file="'+f.id+'">इस Album में जोड़ें</button></div>').join(""):"कोई फाइल नहीं";document.querySelectorAll("[data-file]").forEach(b=>b.onclick=()=>attach(b.dataset.file,b));}).getUploadStatus(idToken,albumId);}
+function attach(fileId,button){button.disabled=true;google.script.run.withSuccessHandler(r=>{$("status").textContent="Existing file added to album: "+r.name;button.textContent="Added";}).withFailureHandler(e=>{fail(e);button.disabled=false;}).attachExistingMedia({idToken,albumId,fileId});}
+function refreshExisting(){google.script.run.withSuccessHandler(info=>{const list=info.existing||[];$("existing").innerHTML=list.length?list.map(f=>'<div class="file"><b>'+escapeHtml(f.name)+'</b><div>'+Math.round(f.size/1024)+' KB</div><button data-file="'+f.id+'">Add to this Album</button></div>').join(""):"No files found";document.querySelectorAll("[data-file]").forEach(b=>b.onclick=()=>attach(b.dataset.file,b));}).getUploadStatus(idToken,albumId);}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 </script></body></html>
