@@ -27,7 +27,7 @@ else google.script.run.withSuccessHandler(info=>{
  $("existing").innerHTML=list.length?list.map(f=>'<div class="file"><b>'+escapeHtml(f.name)+'</b><div>'+Math.round(f.size/1024)+' KB · '+(f.mimeType.startsWith("video/")?"Video":"Photo")+'</div><button data-file="'+f.id+'">इस Album में जोड़ें</button></div>').join(""):"इस Drive folder में अभी कोई photo/video नहीं है।";
  document.querySelectorAll("[data-file]").forEach(b=>b.onclick=()=>attach(b.dataset.file,b));
 }).withFailureHandler(fail).getUploadStatus(idToken,albumId);
-$("upload").onclick=async()=>{
+if(mode!=="logo")$("upload").onclick=async()=>{
  const files=[...$("files").files];if(!files.length){$("status").textContent="पहले फोटो या वीडियो चुनें।";return;}
  $("upload").disabled=true;
  try{for(let i=0;i<files.length;i++){const f=files[i];if(f.size>15*1024*1024)throw new Error(f.name+" 15 MB से बड़ी है।");if(!f.type.startsWith("image/")&&!f.type.startsWith("video/"))continue;
