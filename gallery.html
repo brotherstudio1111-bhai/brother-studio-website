@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>Gallery | BROTHER STUDIO</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>Gallery | BROTHER STUDIO</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#050505;color:#fff;font:15px Arial,sans-serif}header{padding:16px 5%;border-bottom:1px solid #e7192b;display:flex;justify-content:space-between;align-items:center}a{color:#f1c66f}main{max-width:1200px;margin:30px auto;padding:18px}.hero{padding:26px;border:1px solid #86642f;border-radius:16px;background:radial-gradient(circle at 90% 0,#421116,#111 55%)}h1{font-size:clamp(32px,6vw,52px);color:#f2bd49;margin:8px 0}p{color:#bbb;line-height:1.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px}.album,.media{background:#111;border:1px solid #49352a;border-radius:12px;overflow:hidden}.album{padding:18px}.media img,.media video{width:100%;height:220px;object-fit:cover;display:block;background:#171717}.media p{padding:0 12px;font-size:12px}.btn{display:inline-block;background:#d80d20;color:#fff;padding:11px 18px;border-radius:24px;text-decoration:none;border:0;cursor:pointer}.muted{color:#aaa}.status{padding:14px;border:1px dashed #555;border-radius:10px;margin-top:16px;color:#d9c28e}.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px}
 
@@ -20,7 +20,7 @@ else try{
  const db=getFirestore(initializeApp(firebaseConfig));
  if(eventId){
   const eventSnap=await getDoc(doc(db,"events",eventId));
-  if(!eventSnap.exists()||!eventSnap.data().published){count.textContent="Album unavailable";msg("यह album उपलब्ध नहीं है या प्रकाशित नहीं किया गया है।");}
+  if(!eventSnap.exists()||!eventSnap.data().published){count.textContent="Album unavailable";msg("This album is unavailable or has not been published.");}
   else{
    const a=eventSnap.data();document.getElementById("title").textContent=a.name||"Event Album";
    document.getElementById("intro").textContent=(a.category||"Event")+" · "+(a.eventDate||"")+" — BROTHER STUDIO";
@@ -31,14 +31,14 @@ else try{
     else{const img=document.createElement("img");img.loading="lazy";img.alt="BROTHER STUDIO event photo";img.src=m.url;el.appendChild(img);}
     const caption=document.createElement("p");caption.textContent=m.name||"BROTHER STUDIO";el.appendChild(caption);content.appendChild(el);
    });
-   msg(snap.empty?"इस album में अभी media नहीं है।":"Album loaded successfully.");
+   msg(snap.empty?"There is no media in this album yet.":"Album loaded successfully.");
   }
  }else{
   const snap=await getDocs(query(collection(db,"events"),where("published","==",true),orderBy("createdAt","desc")));
   const docs=snap.docs.filter(d=>!categoryParam||String(d.data().category||"")===categoryParam);
   count.textContent=docs.length+" published albums"+(categoryParam?" · "+categoryParam:"");
   docs.forEach(d=>{const a=d.data(),el=document.createElement("article");el.className="album";if(a.coverUrl){const img=document.createElement("img");img.src=a.coverUrl;img.alt=(a.name||"Album")+" cover photo";img.loading="lazy";img.style.cssText="width:100%;height:180px;object-fit:cover;display:block;border-radius:8px;margin-bottom:12px";el.appendChild(img);}const h=document.createElement("h2");h.textContent=a.name||"Event Album";const p=document.createElement("p");p.textContent=(a.category||"Event")+" · "+(a.eventDate||"");const link=document.createElement("a");link.className="btn";link.textContent="Open Album →";link.href="gallery.html?event="+encodeURIComponent(d.id);el.append(h,p,link);content.appendChild(el)});
-  msg(!docs.length?(categoryParam?"इस category में अभी कोई published album नहीं है।":"अभी कोई album publish नहीं है।"):"Published albums ready.");
+  msg(!docs.length?(categoryParam?"There are no published albums in this category yet.":"No albums have been published yet."):"Published albums ready.");
  }
-}catch(e){console.error(e);count.textContent="Gallery error";msg("Gallery load नहीं हुई: "+(e.code||e.message)+". Firebase config/rules जाँचें।")}
+}catch(e){console.error(e);count.textContent="Gallery error";msg("Gallery could not be loaded: "+(e.code||e.message)+". Firebase config/rules जाँचें।")}
 </script></body></html>
