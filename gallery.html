@@ -15,7 +15,7 @@ const params=new URLSearchParams(location.search),eventId=params.get("event")||p
 const categoryFilter=document.getElementById("categoryFilter");if(categoryFilter){categoryFilter.value=categoryParam;categoryFilter.onchange=()=>{const u=new URL("gallery.html",location.href);if(categoryFilter.value)u.searchParams.set("category",categoryFilter.value);location.href=u.href;};}
 const ready=Boolean(firebaseConfig&&firebaseConfig.apiKey&&firebaseConfig.projectId&&firebaseConfig.appId);
 function msg(t){status.textContent=t}
-if(!ready){count.textContent="Gallery setup pending";msg("Online albums चालू करने के लिए Firebase Web App config और Firestore rules setup बाकी है।");}
+if(!ready){count.textContent="Gallery setup pending";msg("To enable online albums, Firebase Web App configuration and Firestore rules still need to be set up.");}
 else try{
  const db=getFirestore(initializeApp(firebaseConfig));
  if(eventId){
@@ -40,5 +40,5 @@ else try{
   docs.forEach(d=>{const a=d.data(),el=document.createElement("article");el.className="album";if(a.coverUrl){const img=document.createElement("img");img.src=a.coverUrl;img.alt=(a.name||"Album")+" cover photo";img.loading="lazy";img.style.cssText="width:100%;height:180px;object-fit:cover;display:block;border-radius:8px;margin-bottom:12px";el.appendChild(img);}const h=document.createElement("h2");h.textContent=a.name||"Event Album";const p=document.createElement("p");p.textContent=(a.category||"Event")+" · "+(a.eventDate||"");const link=document.createElement("a");link.className="btn";link.textContent="Open Album →";link.href="gallery.html?event="+encodeURIComponent(d.id);el.append(h,p,link);content.appendChild(el)});
   msg(!docs.length?(categoryParam?"There are no published albums in this category yet.":"No albums have been published yet."):"Published albums ready.");
  }
-}catch(e){console.error(e);count.textContent="Gallery error";msg("Gallery could not be loaded: "+(e.code||e.message)+". Firebase config/rules जाँचें।")}
+}catch(e){console.error(e);count.textContent="Gallery error";msg("Gallery could not be loaded: "+(e.code||e.message)+". Check Firebase configuration and rules.")}
 </script></body></html>
