@@ -200,8 +200,7 @@ function uploadBrandLogo(payload) {
   const folders = root.getFoldersByName("BROTHER STUDIO WEBSITE BRANDING");
   const folder = folders.hasNext() ? folders.next() : root.createFolder("BROTHER STUDIO WEBSITE BRANDING");
   const safeName = String(payload.name || "studio-logo").replace(/[\\\\/:*?"<>|]/g, "_");
-  const files = folder.getFiles();
-  while (files.hasNext()) files.next().setTrashed(true);
+  // Keep previous branding files as recovery copies; do not trash them before the new logo is saved.
   const file = folder.createFile(Utilities.newBlob(bytes, mime, safeName));
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   const logoUrl = "https://drive.google.com/uc?export=view&id=" + file.getId();
